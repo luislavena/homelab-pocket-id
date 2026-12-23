@@ -32,8 +32,8 @@ The container entrypoint performs these steps on startup:
 
 1. Creates the database directory if it does not exist
 2. Fixes ownership of the database directory using `PUID`/`PGID`
-3. Restores the database from an S3 replica (only if the local database is
-   missing and a replica exists)
+3. Restores `pocket-id.db` and `francis.db` (settings and sessions) from an S3
+   replica (only if the local file is missing and a replica exists)
 4. Starts Pocket ID through Litestream for continuous replication, or directly
    if `DISABLE_REPLICATION` is set
 
@@ -48,7 +48,8 @@ needed:
 |---|---|---|
 | `APP_ENV` | `production` | Application environment |
 | `FILE_BACKEND` | `database` | Store uploaded files in the database |
-| `DB_CONNECTION_STRING` | `/app/data/pocket-id.db` | SQLite database path |
+| `DB_CONNECTION_STRING` | `/app/data` | Folder of the SQLite databases |
+| `CACHE_PATH` | `/tmp/pocket-id-cache` | Files Pocket ID can download or render again |
 | `ANALYTICS_DISABLED` | `true` | Disable analytics collection |
 | `LOG_LEVEL` | `warn` | Application log level |
 
@@ -78,6 +79,23 @@ for instructions on setting up S3-compatible storage buckets.
 | `PUID` | `1000` | User ID for the running process |
 | `PGID` | `1000` | Group ID for the running process |
 | `DISABLE_REPLICATION` | _(unset)_ | Set to any value to skip Litestream replication |
+
+## Upgrading to Pocket ID v3
+
+The first start migrates the database, and there is no way back except
+restoring a backup:
+
+- Stop the container and copy the data volume before you upgrade (on Fly.io,
+  take a volume snapshot). The replicas are not enough, because they follow the
+  migrated database.
+- If you set `DB_CONNECTION_STRING` yourself, change it to the folder
+  (`/app/data`).
+- The first start needs access to GitHub to download the migration tool.
+- To roll back, put the copy back in the volume before you start the previous
+  image.
+
+See the [Pocket ID upgrade guide](https://pocket-id.org/docs/setup/upgrade-to-v3)
+for changes to callback URLs, environment variables and the API.
 
 ## Building locally
 

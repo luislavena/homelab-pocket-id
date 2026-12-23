@@ -58,18 +58,18 @@ RUN --mount=type=tmpfs,target=/tmp \
     mkdir -p /app; \
     cd /tmp; \
     { \
-        export POCKETID_VERSION=2.19.3; \
+        export POCKETID_VERSION=3.3.0; \
         case "$(arch)" in \
         x86_64) \
             export \
                 POCKETID_ARCH=amd64 \
-                POCKETID_SHA256=9c70adaaa4e4490c8b4db882de724f8a0672573ca50ba59d5250d3b40ab72a6b \
+                POCKETID_SHA256=e9cec3381099e1b01fbfd4a6abb53f756ded7377c7a2df229dcc041a9eb880d9 \
             ; \
             ;; \
         aarch64) \
             export \
                 POCKETID_ARCH=arm64 \
-                POCKETID_SHA256=83bc97832f5f52bb17a3e0dc7d2a54662f18ee4ca3b5c576ab00155a456ad512 \
+                POCKETID_SHA256=9d1cf4178e0331124508225395bacbf0e01783cb706ec38de037752ef9024ca9 \
             ; \
             ;; \
         esac; \
@@ -87,7 +87,8 @@ COPY ./container/entrypoint.sh /
 ENV \
     APP_ENV=production \
     FILE_BACKEND=database \
-    DB_CONNECTION_STRING=/app/data/pocket-id.db \
+    DB_CONNECTION_STRING=/app/data \
+    CACHE_PATH=/tmp/pocket-id-cache \
     ANALYTICS_DISABLED=true \
     LOG_LEVEL=warn
 

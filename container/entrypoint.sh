@@ -18,7 +18,7 @@ APP_PATH=$(dirname ${APP})
 DB_PATH=$(dirname ${DB_FILE})
 
 export REPLICA_PATH=$(basename ${APP})
-export DB_FILE
+export DB_FILE DB_PATH
 
 # ensure running from APP_PATH
 cd ${APP_PATH}
@@ -37,6 +37,8 @@ find "${DB_PATH}" \( ! -group "${PGID}" -o ! -user "${PUID}" \) -exec chown "${P
 
 echo "INFO: Attempting to restore database if missing..."
 su-exec "$PUID:$PGID" litestream restore -if-db-not-exists -if-replica-exists ${DB_FILE}
+# settings and sessions, stored by Pocket ID next to the main database
+su-exec "$PUID:$PGID" litestream restore -if-db-not-exists -if-replica-exists ${DB_PATH}/francis.db
 
 if [ -z "$DISABLE_REPLICATION" ]; then
     echo "INFO: Starting application using Litestream..."

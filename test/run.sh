@@ -167,6 +167,12 @@ if [ -n "$FROM_REF" ]; then
 fi
 
 if [ -n "${DB:-}" ]; then
+    # A copy of a running installation lists its instance as alive, and Pocket
+    # ID refuses to start a second one for 90 seconds
+    if [ -z "$(find -L "$DB" -mmin +2)" ]; then
+        log "Waiting until the database copy is 2 minutes old"
+        until [ -n "$(find -L "$DB" -mmin +2)" ]; do sleep 5; done
+    fi
     IMAGE=$first dc create
     dc cp "$DB" pocketid:/app/data/pocket-id.db >/dev/null 2>&1
 fi
