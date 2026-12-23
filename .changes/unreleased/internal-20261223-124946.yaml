@@ -1,0 +1,3 @@
+kind: internal
+body: Add an end-to-end test for upgrades and restores, and run it on each pull request
+time: 2026-12-23T12:49:46.210122+01:00
