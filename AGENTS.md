@@ -19,6 +19,9 @@ VERSION                     # Current version (plain text)
 container/
   entrypoint.sh             # Container startup script (POSIX shell)
   litestream.yml            # Litestream config template
+test/
+  run.sh                    # End-to-end, upgrade and restore test
+  compose.yaml              # Overrides docs/compose.yaml for the test
 docs/
   compose.yaml              # Docker Compose for local development
   fly.toml                  # Fly.io deployment config
@@ -97,15 +100,45 @@ make build
 ```
 
 Builds image tagged `ghcr.io/luislavena/homelab-pocket-id:latest`.
-Use `make build VERSION=vX.Y.Z` for a specific tag. No tests beyond
-Dockerfile's built-in smoke tests and SHA256 verification.
+Use `make build VERSION=vX.Y.Z` for a specific tag. The Dockerfile has smoke
+tests and SHA256 verification.
+
+### Runtime and upgrade validation
+
+When changes affect runtime behavior (entrypoint, config templates, version
+bumps), run the end-to-end test from the repository root:
+
+```
+test/run.sh main
+```
+
+It builds `main` and the working tree, creates users, a group and a client on
+the `main` build, and upgrades to the working tree. It checks that the data did
+not change after the upgrade, a restart and a restore from each replica, and
+that a fresh install works. The script prints `PASS` or a `FAIL:` line, and
+removes its containers and volumes on exit. CI runs it on each pull request.
+
+Run `test/run.sh` without a ref to test only the working tree build.
+
+To rehearse the upgrade of a real installation, start from a copy of its
+database and the release it runs:
+
+```
+DB=/path/to/copy.db ENCRYPTION_KEY=... test/run.sh v0.8.0
+```
+
+The copy stays on this machine: the replicas are local, and the container
+resolves no external name except GitHub. A service configured by IP address is
+still reachable.
+The test does not sign in with a passkey, it only checks that their keys do not
+change.
 
 ### Validation
 
 Verify changes by:
 
 1. Running `make build` successfully (Dockerfile syntax, checksums, smoke tests)
-2. Testing locally with `docs/compose.yaml` when changes affect runtime behavior
+2. Running `test/run.sh main` when changes affect runtime behavior
 
 ## Pull request conventions
 

@@ -1,0 +1,28 @@
+# Overrides docs/compose.yaml for test/run.sh
+services:
+  pocketid:
+    build: !reset null
+    image: ${IMAGE}
+    environment:
+      - APP_URL=http://localhost:${PORT}
+      - ENCRYPTION_KEY
+      - STATIC_API_KEY=${API_KEY}
+      - LOG_LEVEL=info
+    # Resolve only the replicas and GitHub (v3 downloads its migration tool), so
+    # a copy of real data cannot send emails or call other applications
+    dns: 127.0.0.1
+    extra_hosts:
+      - github.com:${GITHUB_IP}
+      - release-assets.githubusercontent.com:${ASSETS_IP}
+    labels: !reset []
+    ports: !override
+      - "127.0.0.1:${PORT}:1411"
+
+  # The default interval of 30s delays each start. MinIO first runs a temporary
+  # server to create the bucket, so wait until the final one is the main process
+  replica1: &replica
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q minio /proc/1/comm && curl -f http://localhost:9000/minio/health/live"]
+      interval: 2s
+      retries: 30
+  replica2: *replica
